@@ -73,7 +73,7 @@ export function About2() {
 									<div className='flex flex-col'>
 										<AnimatedH1 className='font-[500] text-[0.85rem]'>Fotografia</AnimatedH1>
 										<AnimatedPAfterH1>
-											<a href='' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
+											<a href='https://www.estrada345.com' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
 												© Filipa Gambino
 											</a>
 										</AnimatedPAfterH1>
