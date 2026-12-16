@@ -74,7 +74,7 @@ export function About2() {
 										<AnimatedH1 className='font-[500] text-[0.85rem]'>Fotografia</AnimatedH1>
 										<AnimatedPAfterH1>
 											<a href='https://www.estrada345.com' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
-												© Filipa Gambino
+												Filipa Gambino
 											</a>
 										</AnimatedPAfterH1>
 									</div>
@@ -139,13 +139,23 @@ export function About2() {
 								<img src={spin} className='w-[100px] pointer-events-none pb-4' alt='Spin-off logo' />
 							</AnimatedPAfterH1>
 
-							<div className='flex flex-col pt-3'>
-								<AnimatedH1 className='font-[500] text-[0.85rem]'>Website</AnimatedH1>
-								<AnimatedPAfterH1>
-									<a href='https://www.diogobrito.xyz' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
-										Diogo Brito
-									</a>
-								</AnimatedPAfterH1>
+							<div className='flex gap-12 pt-3'>
+								<div className='flex flex-col'>
+									<AnimatedH1 className='font-[500] text-[0.85rem]'>Fotografia</AnimatedH1>
+									<AnimatedPAfterH1>
+										<a href='https://www.estrada345.com' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
+											Filipa Gambino
+										</a>
+									</AnimatedPAfterH1>
+								</div>
+								<div className='flex flex-col'>
+									<AnimatedH1 className='font-[500] text-[0.85rem]'>Website</AnimatedH1>
+									<AnimatedPAfterH1>
+										<a href='https://www.diogobrito.xyz' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
+											Diogo Brito
+										</a>
+									</AnimatedPAfterH1>
+								</div>
 							</div>
 						</div>
 					</div>
