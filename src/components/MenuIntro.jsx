@@ -66,6 +66,11 @@ export function MenuIntro() {
 						<Link to='/sobre'>{t.nav.about}</Link>
 						<ArrowUpRight size={25} strokeWidth={2} className='inline-block align-[-3px]' />
 					</AnimatedH1>
+					<AnimatedH1 className='pt-6'>
+						<button type='button' onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')} className='uppercase'>
+							{lang === 'pt' ? 'EN' : 'PT'}
+						</button>
+					</AnimatedH1>
 				</nav>
 			</div>
 		</>
