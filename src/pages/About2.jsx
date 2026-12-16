@@ -4,24 +4,23 @@ import { AnimatedPAfterH1, AnimatedH1 } from '../components/AnimatedText';
 import { PortableText } from '@portabletext/react';
 import { portableTextComponents } from '../components/Paragraph';
 import { useLanguage } from '../contexts/LanguageContext';
-import bg from '../assets/patricia1.jpg';
+import bg from '../assets/patricia222.jpg';
 import spin from '../assets/logo_bw.png';
+import { ABOUT_QUERY } from '../lib/sanity.queries.js';
 
 export function About2() {
-	const [about, setAbout] = useState([]);
+	const [about, setAbout] = useState(null);
 	const [mobileOverlayOpacity, setMobileOverlayOpacity] = useState(0);
 	const { lang } = useLanguage();
 
 	const cont = lang === 'en' ? about?.contentEN || about?.content : about?.content;
+
+	const backgroundImage = about?.backgroundImage?.asset?.url || bg;
+
 	useEffect(() => {
 		const fetchAbout = async () => {
 			try {
-				const data = await sanityClient.fetch(
-					`*[_type == "about"][0]{
-						content,
-						contentEN
-					}`,
-				);
+				const data = await sanityClient.fetch(ABOUT_QUERY);
 				setAbout(data);
 			} catch (error) {
 				console.error('Erro ao buscar About:', error.message);
@@ -31,27 +30,6 @@ export function About2() {
 		fetchAbout();
 	}, []);
 
-	useEffect(() => {
-		const handleScroll = () => {
-			if (window.innerWidth >= 1024) return;
-
-			const maxDarkness = 0.5; // 40%
-			const fadeDistance = window.innerHeight * 0.5; // 50vh
-			const progress = Math.min(window.scrollY / fadeDistance, 1);
-
-			setMobileOverlayOpacity(progress * maxDarkness);
-		};
-
-		handleScroll();
-		window.addEventListener('scroll', handleScroll, { passive: true });
-		window.addEventListener('resize', handleScroll);
-
-		return () => {
-			window.removeEventListener('scroll', handleScroll);
-			window.removeEventListener('resize', handleScroll);
-		};
-	}, []);
-
 	return (
 		<>
 			{/* DESKTOP */}
@@ -59,7 +37,7 @@ export function About2() {
 				<div
 					className='fixed inset-0 bg-cover -z-10'
 					style={{
-						backgroundImage: `url(${bg})`,
+						backgroundImage: `url(${backgroundImage})`,
 					}}
 				/>
 
@@ -68,13 +46,13 @@ export function About2() {
 
 					<div className='col-span-2 pr-3 2xl:pr-[150px] lg:pr-3 '>
 						<div>
-							<AnimatedPAfterH1 className='tracking-wide leading-[1.3] text-white lg:pt-[1rem]'>
-								<PortableText value={cont} components={portableTextComponents} />
+							<AnimatedPAfterH1 className='tracking-wide leading-[1.3] text-white   lg:pt-[1rem]'>
+								<PortableText value={cont ?? []} components={portableTextComponents} />
 							</AnimatedPAfterH1>
 						</div>
 
 						<div className='mt-[40px] flex flex-col text-white'>
-							<AnimatedH1 className='font-[500] text-[0.85rem]'> {lang === 'en' ? 'Contacts' : 'Contactos'}</AnimatedH1>
+							<AnimatedH1 className='font-[500] text-[0.85rem]'>{lang === 'en' ? 'Contacts' : 'Contactos'}</AnimatedH1>
 							<AnimatedPAfterH1>
 								<a href='mailto:hello@alimento.studio' className='underline transition hover:opacity-60'>
 									E-mail
@@ -91,13 +69,23 @@ export function About2() {
 									<img src={spin} className='w-[100px] pointer-events-none pb-4' alt='Spin-off logo' />
 								</AnimatedPAfterH1>
 
-								<div className='flex flex-col pt-3'>
-									<AnimatedH1 className='font-[500] text-[0.85rem]'>Website</AnimatedH1>
-									<AnimatedPAfterH1>
-										<a href='https://www.diogobrito.xyz' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
-											Diogo Brito
-										</a>
-									</AnimatedPAfterH1>
+								<div className='flex gap-12 pt-3'>
+									<div className='flex flex-col'>
+										<AnimatedH1 className='font-[500] text-[0.85rem]'>Fotografia</AnimatedH1>
+										<AnimatedPAfterH1>
+											<a href='' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
+												© Filipa Gambino
+											</a>
+										</AnimatedPAfterH1>
+									</div>
+									<div className='flex flex-col'>
+										<AnimatedH1 className='font-[500] text-[0.85rem]'>Website</AnimatedH1>
+										<AnimatedPAfterH1>
+											<a href='https://www.diogobrito.xyz' className='underline transition hover:opacity-60' target='_blank' rel='noreferrer'>
+												Diogo Brito
+											</a>
+										</AnimatedPAfterH1>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -110,7 +98,7 @@ export function About2() {
 				<div
 					className='fixed inset-0 bg-cover -z-10'
 					style={{
-						backgroundImage: `url(${bg})`,
+						backgroundImage: `url(${backgroundImage})`,
 						backgroundPosition: '12% center',
 					}}
 				/>
@@ -127,11 +115,11 @@ export function About2() {
 				<div className='relative z-10  '>
 					<div className='text-white p-3'>
 						<AnimatedPAfterH1 className='tracking-wide leading-[1.3]'>
-							<PortableText value={about.content} components={portableTextComponents} />
+							<PortableText value={cont ?? []} components={portableTextComponents} />
 						</AnimatedPAfterH1>
 
 						<div className='mt-[40px] flex flex-col'>
-							<AnimatedH1 className='font-[500] text-[0.85rem]'>Contactos</AnimatedH1>
+							<AnimatedH1 className='font-[500] text-[0.85rem]'>{lang === 'en' ? 'Contacts' : 'Contactos'}</AnimatedH1>
 
 							<AnimatedPAfterH1>
 								<a href='mailto:hello@alimento.studio' className='underline transition hover:opacity-60'>

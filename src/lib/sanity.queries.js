@@ -183,3 +183,20 @@ export const IMAISD_SINGLE_QUERY = `
   }
 }
 `;
+
+
+/* =========================
+   ABOUT
+========================= */
+
+export const ABOUT_QUERY = `
+*[_type == "about"][0]{
+  _id,
+  title,
+  content,
+  contentEN,
+  backgroundImage{
+    ${IMAGE_WITH_ALT_FIELDS}
+  }
+}
+`;
