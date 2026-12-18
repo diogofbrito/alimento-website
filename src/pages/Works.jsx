@@ -134,7 +134,7 @@ export function Works() {
 								<div className='lg:mt-2 mt-4 flex justify-between text-[0.85rem] tracking-[0.03em] uppercase'>
 									<div className='lg:max-w-[70%] font-[500] '>
 										<AnimatedH1 >{title}</AnimatedH1>
-										{tipo && <div className='-mt-2 font-[400] text-[0.73rem] '>{tipo}</div>}
+										{tipo && <AnimatedH1 className='-mt-2 font-[400] text-[0.73rem] '>{tipo}</AnimatedH1>}
 									</div>
 									{item.year && <AnimatedH1>{item.year}</AnimatedH1>}
 								</div>
