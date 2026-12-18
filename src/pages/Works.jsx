@@ -101,6 +101,7 @@ export function Works() {
 				{projetos.map(item => {
 					const hasImg2 = isDesktop && item.img2?.asset;
 					const title = lang === 'en' ? item.titleEN || item.title : item.title;
+					const tipo = lang === 'en' ? item.tipoEN || item.tipo : item.tipo;
 
 					return (
 						<Link key={item._id} to={`/projetos/${item.slug}`} state={{ scrollY: window.scrollY }} className='contents'>
@@ -131,8 +132,9 @@ export function Works() {
 								</div>
 
 								<div className='lg:mt-2 mt-4 flex justify-between text-[0.85rem] tracking-[0.03em] uppercase'>
-									<div className='lg:max-w-[70%] font-[500]'>
-										<AnimatedH1>{title}</AnimatedH1>
+									<div className='lg:max-w-[70%] font-[500] '>
+										<AnimatedH1 >{title}</AnimatedH1>
+										{tipo && <div className='-mt-2 font-[400] text-[0.73rem] '>{tipo}</div>}
 									</div>
 									{item.year && <AnimatedH1>{item.year}</AnimatedH1>}
 								</div>

@@ -62,6 +62,8 @@ export const WORKS_QUERY = `
   year,
   data,
   dataEN,
+  tipo,
+  tipoEN,
   sortDate,
   subtitle,
   hoverPair[]{
