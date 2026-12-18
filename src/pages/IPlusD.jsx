@@ -7,7 +7,7 @@ import { portableTextComponents } from '../components/Paragraph';
 import { motion } from 'framer-motion';
 import { IMAISD_INFO_QUERY, IMAISD_SINGLE_QUERY, IMAISD_PAGE_SETTINGS_QUERY } from '../lib/sanity.queries';
 import { imageUrl } from '../utils/sanity.image';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useLanguage } from '../hooks/useLanguage';
 import { SanityImage } from '../components/SanityImage';
 import { AnimatedSanityImage } from '../components/AnimatedSanityImage';
 
@@ -69,11 +69,14 @@ export function IPlusD() {
 	const [isListOpen, setIsListOpen] = useState(false);
 	const [isInfoOpen, setIsInfoOpen] = useState(false);
 	const [introText, setIntroText] = useState(null);
+	const [loadStatus, setLoadStatus] = useState('loading');
 
 	const isDesktop = useIsDesktop();
 	const { lang } = useLanguage();
 
 	useEffect(() => {
+		let cancelled = false;
+
 		const fetchData = async () => {
 			try {
 				const [projectsData, singleData, pageSettings] = await Promise.all([
@@ -82,8 +85,12 @@ export function IPlusD() {
 					sanityClient.fetch(IMAISD_PAGE_SETTINGS_QUERY),
 				]);
 
+				if (cancelled) return;
+
 				const docs = projectsData || [];
+
 				setProjects(docs);
+
 				setIntroText(lang === 'en' ? pageSettings?.introTextEN || pageSettings?.introText : pageSettings?.introText);
 
 				const flattened = (singleData || [])
@@ -100,12 +107,20 @@ export function IPlusD() {
 
 				setItems(flattened);
 				setCurrentImageIndex(0);
+				setLoadStatus('ready');
 			} catch (error) {
+				if (cancelled) return;
+
 				console.error('Erro ao buscar I + D:', error.message);
+				setLoadStatus('error');
 			}
 		};
 
 		fetchData();
+
+		return () => {
+			cancelled = true;
+		};
 	}, [lang]);
 
 	useEffect(() => {
@@ -129,6 +144,7 @@ export function IPlusD() {
 		preload.forEach(i => {
 			if (i >= 0 && i < items.length) {
 				const src = imageUrl(items[i].image, 'singleMain');
+
 				if (!src) return;
 
 				const image = new Image();
@@ -137,9 +153,29 @@ export function IPlusD() {
 		});
 	}, [currentImageIndex, items]);
 
-	if (!items?.length) return null;
+	// Loading state
+	if (loadStatus === 'loading') {
+		return (
+			<p role='status' className='px-3 pt-[100px] lg:px-5'>
+				{lang === 'en' ? 'Loading...' : 'A carregar...'}
+			</p>
+		);
+	}
 
+	// Error state
+	if (loadStatus === 'error') {
+		return (
+			<p role='alert' className='px-3 pt-[100px] lg:px-5'>
+				{lang === 'en' ? 'Unable to load the content. Please try again.' : 'Não foi possível carregar o conteúdo. Tenta novamente.'}
+			</p>
+		);
+	}
+
+	// Gallery and panel states
 	const current = items[currentImageIndex];
+	const hasImages = items.length > 0;
+	const showInfo = !hasImages || isInfoOpen;
+	const showList = hasImages && isListOpen;
 
 	let prevIndex = null;
 	let nextIndex = null;
@@ -158,53 +194,66 @@ export function IPlusD() {
 				title='I + D'
 				currentIndex={currentImageIndex}
 				totalImages={items.length}
-				isListOpen={isListOpen}
-				isInfoOpen={isInfoOpen}
+				isListOpen={showList}
+				isInfoOpen={showInfo}
 				onToggleList={() => {
+					if (!hasImages) return;
+
 					setIsListOpen(prev => !prev);
 					setIsInfoOpen(false);
 				}}
 				onToggleInfo={() => {
+					if (!hasImages) return;
+
 					setIsInfoOpen(prev => !prev);
 					setIsListOpen(false);
 				}}
 			/>
 
-			{isListOpen && (
-				<div className='inset-0 z-40 pt-[30px] px-3 pb-3 lg:px-5 lg:pt-[100px] lg:pb-5'>
-					<div className='grid lg:grid-cols-6 items-start grid-cols-2 gap-3 lg:gap-x-[10px] lg:gap-y-[50px]'>
-						{items.map((it, i) => (
-							<button
-								key={it._key}
-								type='button'
-								className='group block cursor-pointer text-left'
-								onClick={() => {
-									setCurrentImageIndex(i);
-									setIsListOpen(false);
-								}}
-							>
-								<AnimatedSanityImage
-									image={it.image}
-									preset='singleList'
-									alt=''
-									className='w-full'
-									imgClassName='w-full h-auto object-cover group-hover:scale-104 transition-transform duration-800 '
-									loading='lazy'
-									sizes='(max-width: 1023px) 50vw, 16vw'
-								/>
-							</button>
-						))}
+			<div id='iad-list' hidden={!showList}>
+				{showList && (
+					<div className='inset-0 z-40 pt-[30px] px-3 pb-3 lg:px-5 lg:pt-[100px] lg:pb-5'>
+						<div className='grid lg:grid-cols-6 items-start grid-cols-2 gap-3 lg:gap-x-[10px] lg:gap-y-[50px]'>
+							{items.map((it, i) => (
+								<button
+									key={it._key}
+									type='button'
+									className='group block cursor-pointer text-left'
+									onClick={() => {
+										setCurrentImageIndex(i);
+										setIsListOpen(false);
+									}}
+								>
+									<AnimatedSanityImage
+										image={it.image}
+										preset='singleList'
+										alt=''
+										className='w-full'
+										imgClassName='w-full h-auto object-cover group-hover:scale-104 transition-transform duration-800 '
+										loading='lazy'
+										sizes='(max-width: 1023px) 50vw, 16vw'
+									/>
+								</button>
+							))}
+						</div>
 					</div>
-				</div>
-			)}
+				)}
+			</div>
 
-			{isInfoOpen && (
+			<div id='iad-info' hidden={!showInfo}>
 				<div className='z-40 px-3 pt-[20px] pb-3 lg:px-5 lg:pt-[100px] lg:pb-5 tracking-wide leading-[1.3]'>
 					<div className='lg:grid lg:grid-cols-4 lg:gap-x-[100px]'>
 						<div className='col-span-2'>
-							<AnimatedH1 className='text-[0.85rem] font-[500]'> {lang === 'en' ? 'RESEARCH + DEVELOPMENT' : 'INVESTIGAÇÃO + DESENVOLVIMENTO'}</AnimatedH1>
+							{!hasImages && !introText?.length && projects.length === 0 && (
+								<p role='status' className='pb-6'>
+									{lang === 'en' ? 'No content available at the moment.' : 'De momento, não existem conteúdos disponíveis.'}
+								</p>
+							)}
+							<AnimatedH1 as='p' className='text-[0.85rem] font-[500]'>
+								{lang === 'en' ? 'RESEARCH + DEVELOPMENT' : 'INVESTIGAÇÃO + DESENVOLVIMENTO'}
+							</AnimatedH1>
 							{introText ? (
-								<AnimatedPAfterH1 className='tracking-wide leading-[1.3]'>
+								<AnimatedPAfterH1 as='div' className='tracking-wide leading-[1.3]'>
 									<PortableText components={portableTextComponents} value={keepSpacedWordTogether(introText)} />
 								</AnimatedPAfterH1>
 							) : null}
@@ -212,84 +261,89 @@ export function IPlusD() {
 					</div>
 
 					<div className='pt-12 lg:pt-16 pb-5'>
-						<div className='pt-4 grid lg:grid-cols-4 gap-x-[100px] lg:gap-y-[80px] gap-y-[70px]'>
+						<ul className='pt-4 grid lg:grid-cols-4 gap-x-[100px] lg:gap-y-[80px] gap-y-[70px] list-none m-0'>
 							{projects.map((p, index) => {
 								const href = p.pdfUrl || null;
 								const hasImg2 = isDesktop && p.coverImage2?.asset;
 								const title = lang === 'en' ? p.titleEN || p.title : p.title;
 								const tag = lang === 'en' ? p.tagEN || p.tag : p.tag;
+								const Wrapper = href ? 'a' : 'div';
 
 								return (
-									<a
-										key={p._id}
-										href={href || undefined}
-										target={href ? '_blank' : undefined}
-										rel={href ? 'noopener noreferrer' : undefined}
-										className={`contents ${href ? '' : 'pointer-events-none opacity-40'}`}
-									>
-										<motion.div
-											className='col-span-2 relative h-[200px] lg:h-[300px]'
-											initial='rest'
-											animate='rest'
-											whileHover={hasImg2 ? 'hover' : undefined}
-											transition={{
-												duration: 0.5,
-												ease: 'easeOut',
-												delay: index * 0.03,
-											}}
+									<li key={p._id} className='col-span-2'>
+										<Wrapper
+											href={href || undefined}
+											target={href ? '_blank' : undefined}
+											rel={href ? 'noopener noreferrer' : undefined}
+											className={`block ${href ? '' : 'pointer-events-none opacity-40'}`}
 										>
-											<div className='grid grid-cols-2 h-full w-full'>
-												<div className='relative h-full w-full flex items-center uppercase opacity-50 text-[0.8rem] font-[500] tracking-[0.03em]' />
-												<div className='relative h-full w-full' />
+											<motion.div
+												className='col-span-2 relative h-[200px] lg:h-[300px]'
+												initial='rest'
+												animate='rest'
+												whileHover={hasImg2 ? 'hover' : undefined}
+												transition={{
+													duration: 0.5,
+													ease: 'easeOut',
+													delay: index * 0.03,
+												}}
+											>
+												<div className='grid grid-cols-2 h-full w-full'>
+													<div className='relative h-full w-full flex items-center uppercase opacity-50 text-[0.8rem] font-[500] tracking-[0.03em]' />
+													<div className='relative h-full w-full' />
 
-												<motion.div className='absolute top-0 left-0 h-full w-1/2 overflow-hidden' variants={movingImageVariants} transition={{ duration: 0.5, ease: 'easeOut' }}>
-													<motion.div className='absolute inset-0' variants={img1Variants} transition={{ duration: 0.5, ease: 'easeOut' }}>
-														<SanityImage
-															image={p.coverImage}
-															preset='iadInfoCard'
-															alt={title || ''}
-															className='w-full h-full'
-															imgClassName='w-full h-full object-cover'
-															loading='lazy'
-															sizes='(max-width: 1023px) 50vw, 25vw'
-														/>
-													</motion.div>
-
-													{hasImg2 && (
-														<motion.div className='absolute inset-0' variants={img2Variants} transition={{ duration: 0.5, ease: 'easeOut' }}>
+													<motion.div className='absolute top-0 left-0 h-full w-1/2 overflow-hidden' variants={movingImageVariants} transition={{ duration: 0.5, ease: 'easeOut' }}>
+														<motion.div className='absolute inset-0' variants={img1Variants} transition={{ duration: 0.5, ease: 'easeOut' }}>
 															<SanityImage
-																image={p.coverImage2}
+																image={p.coverImage}
 																preset='iadInfoCard'
 																alt={title || ''}
 																className='w-full h-full'
 																imgClassName='w-full h-full object-cover'
 																loading='lazy'
-																sizes='25vw'
+																sizes='(max-width: 1023px) 50vw, 25vw'
 															/>
 														</motion.div>
-													)}
-												</motion.div>
-											</div>
 
-											<div className='lg:mt-2 mt-4 flex justify-between text-[0.85rem] tracking-[0.03em] '>
-												<div className=' font-[500] uppercase'>
-													<AnimatedH1>{title}</AnimatedH1>
+														{hasImg2 && (
+															<motion.div className='absolute inset-0' variants={img2Variants} transition={{ duration: 0.5, ease: 'easeOut' }}>
+																<SanityImage
+																	image={p.coverImage2}
+																	preset='iadInfoCard'
+																	alt={title || ''}
+																	className='w-full h-full'
+																	imgClassName='w-full h-full object-cover'
+																	loading='lazy'
+																	sizes='25vw'
+																/>
+															</motion.div>
+														)}
+													</motion.div>
 												</div>
-												<div className='flex gap-6'>
-													<AnimatedH1>{tag || ''}</AnimatedH1>
-													<AnimatedH1 className=' text-right'>{p.year || '/...'}</AnimatedH1>
+
+												<div className='lg:mt-2 mt-4 flex justify-between text-[0.85rem] tracking-[0.03em] '>
+													<div className='font-[500] uppercase'>
+														<AnimatedH1 as='h2'>{title}</AnimatedH1>
+													</div>
+													<div className='flex gap-6'>
+														{tag && <AnimatedH1 as='span'>{tag}</AnimatedH1>}
+
+														<AnimatedH1 as='span' className='text-right'>
+															{p.year || '/...'}
+														</AnimatedH1>
+													</div>
 												</div>
-											</div>
-										</motion.div>
-									</a>
+											</motion.div>
+										</Wrapper>
+									</li>
 								);
 							})}
-						</div>
+						</ul>
 					</div>
 				</div>
-			)}
+			</div>
 
-			{!isListOpen && !isInfoOpen && (
+			{current && !showList && !showInfo && (
 				<>
 					<div className='z-40 hidden lg:grid lg:grid-cols-5 justify-between px-5 pt-[100px] pb-5 gap-x-[100px]'>
 						<div className='col-span-1 '>
@@ -308,7 +362,7 @@ export function IPlusD() {
 							)}
 						</div>
 
-						<div className='col-span-3 flex flex-col gap-4 items-center justify-center'>
+						<figure className='col-span-3 flex flex-col gap-4 items-center justify-center m-0'>
 							<SanityImage
 								key={items[currentImageIndex].image?.asset?._id || currentImageIndex}
 								image={items[currentImageIndex].image}
@@ -319,15 +373,16 @@ export function IPlusD() {
 								loading='eager'
 								sizes='60vw'
 							/>
-
-							{items[currentImageIndex]?.imageTitle?.length ? (
-								<AnimatedP className='text-center'>
-									<PortableText value={items[currentImageIndex].imageTitle} components={portableTextComponents} />
-								</AnimatedP>
+							{current.imageTitle?.length ? (
+								<figcaption>
+									<AnimatedP as='div' className='text-center'>
+										<PortableText value={current.imageTitle} components={portableTextComponents} />
+									</AnimatedP>
+								</figcaption>
 							) : (
-								<div className='h-[24px]' />
+								<div aria-hidden='true' className='h-[24px]' />
 							)}
-						</div>
+						</figure>
 
 						{nextIndex !== null && (
 							<div className='col-span-1 cursor-e-resize' onClick={() => setCurrentImageIndex(nextIndex)}>
@@ -347,10 +402,10 @@ export function IPlusD() {
 					</div>
 
 					<div className='z-40 lg:hidden flex flex-col gap-8 px-3 pb-3 pt-[20px]'>
-						<div className='w-full flex flex-col gap-4 items-center justify-center'>
+						<figure className='w-full flex flex-col gap-4 items-center justify-center m-0'>
 							<SanityImage
-								key={items[currentImageIndex].image?.asset?._id || currentImageIndex}
-								image={items[currentImageIndex].image}
+								key={current.image?.asset?._id || currentImageIndex}
+								image={current.image}
 								preset='singleMain'
 								alt='I + D'
 								className='w-full h-[35vh] overflow-hidden'
@@ -359,14 +414,16 @@ export function IPlusD() {
 								sizes='100vw'
 							/>
 
-							{items[currentImageIndex]?.imageTitle?.length ? (
-								<AnimatedP className='text-center h-[70px]'>
-									<PortableText value={items[currentImageIndex].imageTitle} components={portableTextComponents} />
-								</AnimatedP>
+							{current.imageTitle?.length ? (
+								<figcaption>
+									<AnimatedP as='div' className='text-center h-[70px]'>
+										<PortableText value={current.imageTitle} components={portableTextComponents} />
+									</AnimatedP>
+								</figcaption>
 							) : (
-								<div className='h-[70px]' />
+								<div aria-hidden='true' className='h-[70px]' />
 							)}
-						</div>
+						</figure>
 
 						{nextIndex !== null && (
 							<div className='h-[120px] flex justify-center mt-9' onClick={() => setCurrentImageIndex(nextIndex)}>

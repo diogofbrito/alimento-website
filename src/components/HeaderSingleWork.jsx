@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { AnimatedH1, AnimatedButton } from '../components/AnimatedText';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useLanguage } from '../hooks/useLanguage';
 import { translations } from '../lang/translations.js';
 
 export function HeaderSingleWork({ title, currentIndex, isListOpen, isInfoOpen, totalImages, onToggleList, onToggleInfo }) {
@@ -17,48 +17,69 @@ export function HeaderSingleWork({ title, currentIndex, isListOpen, isInfoOpen, 
 	};
 
 	return (
-		<>
-			<div className='hidden z-90 fixed w-full left-0 right-0 top-4 px-5  lg:grid grid-cols-4 gap-x-[100px] tracking-[0.02em] font-[500] text-[0.9rem] uppercase  mix-blend-difference text-white'>
-				<div className='col-span-1'>
-					<AnimatedH1>{title}</AnimatedH1>
-				</div>
-				<div className='col-span-1 '>
-					<AnimatedH1>
-						{t.header.image}: {currentIndex + 1}/{totalImages}
-					</AnimatedH1>
-				</div>
-
-				<div className='col-span-1 '>
-					<AnimatedButton onClick={onToggleList}> {isListOpen ? t.header.slider : t.header.list}</AnimatedButton>
-				</div>
-				<div className='col-span-1 flex justify-between '>
-					<AnimatedButton onClick={onToggleInfo}> {isInfoOpen ? t.header.infoClose : t.header.infoOpen}</AnimatedButton>
-
-					<AnimatedButton onClick={handleClose} className='text-right'>
-						{t.header.close}
-					</AnimatedButton>
-				</div>
+		<header
+			className='
+				z-90 m-3 grid grid-cols-3
+				tracking-[0.02em] font-[500]
+				text-[1rem] leading-5 uppercase
+				lg:fixed lg:w-full lg:left-0 lg:right-0
+				lg:top-4 lg:m-0 lg:px-5
+				lg:grid-cols-4 lg:gap-x-[100px]
+				lg:text-[0.9rem] lg:leading-normal
+				lg:mix-blend-difference lg:text-white
+			'
+		>
+			{/* PROJECT TITLE */}
+			<div className='col-span-2 lg:col-span-1'>
+				<AnimatedH1 as='h1'>{title}</AnimatedH1>
 			</div>
 
-			<div className='lg:hidden z-90 m-3 tracking-[0.02em] font-[500] text-[1rem] leading-5 uppercase '>
-				<div className='grid grid-cols-3'>
-					<div className='col-span-2'>
-						<AnimatedH1>{title}</AnimatedH1>
-					</div>
-					<div className='col-span-1 text-right'>
-						<AnimatedButton onClick={handleClose}> {t.header.close} </AnimatedButton>
-					</div>
-				</div>
-				<div className='flex justify-between pt-3'>
-					<AnimatedButton onClick={onToggleList}>{isListOpen ? t.header.slider : t.header.list}</AnimatedButton>
-
-					<AnimatedH1>
-						{t.header.image}: {currentIndex + 1}/{totalImages}
-					</AnimatedH1>
-
-					<AnimatedButton onClick={onToggleInfo}>{isInfoOpen ? t.header.infoClose : t.header.infoOpen}</AnimatedButton>
-				</div>
+			{/* CLOSE — MOBILE */}
+			<div className='col-span-1 text-right lg:hidden'>
+				<AnimatedButton type='button' onClick={handleClose}>
+					{t.header.close}
+				</AnimatedButton>
 			</div>
-		</>
+
+			{/* IMAGE COUNTER — DESKTOP */}
+			<div className='hidden lg:block lg:col-span-1'>
+				<AnimatedH1 as='span'>
+					{t.header.image}: {currentIndex + 1}/{totalImages}
+				</AnimatedH1>
+			</div>
+
+			{/* LIST — DESKTOP */}
+			<div className='hidden lg:block lg:col-span-1'>
+				<AnimatedButton type='button' onClick={onToggleList} aria-expanded={isListOpen} aria-controls='project-list'>
+					{isListOpen ? t.header.slider : t.header.list}
+				</AnimatedButton>
+			</div>
+
+			{/* INFO + CLOSE — DESKTOP */}
+			<div className='hidden lg:col-span-1 lg:flex lg:justify-between'>
+				<AnimatedButton type='button' onClick={onToggleInfo} aria-expanded={isInfoOpen} aria-controls='project-info'>
+					{isInfoOpen ? t.header.infoClose : t.header.infoOpen}
+				</AnimatedButton>
+
+				<AnimatedButton type='button' onClick={handleClose} className='text-right'>
+					{t.header.close}
+				</AnimatedButton>
+			</div>
+
+			{/* CONTROLS — MOBILE */}
+			<div className='col-span-3 flex justify-between pt-3 lg:hidden'>
+				<AnimatedButton type='button' onClick={onToggleList} aria-expanded={isListOpen} aria-controls='project-list'>
+					{isListOpen ? t.header.slider : t.header.list}
+				</AnimatedButton>
+
+				<AnimatedH1 as='span'>
+					{t.header.image}: {currentIndex + 1}/{totalImages}
+				</AnimatedH1>
+
+				<AnimatedButton type='button' onClick={onToggleInfo} aria-expanded={isInfoOpen} aria-controls='project-info'>
+					{isInfoOpen ? t.header.infoClose : t.header.infoOpen}
+				</AnimatedButton>
+			</div>
+		</header>
 	);
 }

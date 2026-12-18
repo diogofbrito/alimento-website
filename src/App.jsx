@@ -7,11 +7,22 @@ import { Menu } from './components/Menu';
 
 function App() {
 	const location = useLocation();
+
 	const [showLoader, setShowLoader] = useState(false);
 	const [isFirstLoad, setIsFirstLoad] = useState(true);
 	const [revealHome, setRevealHome] = useState(false);
 	const [startHomeCarousel, setStartHomeCarousel] = useState(false);
 
+	// Route identification
+	const isHome = location.pathname === '/';
+	const isWorkSingle = /^\/projetos\/[^/]+$/.test(location.pathname);
+	const isIPlusDSingle = /^\/imaisd\/[^/]+$/.test(location.pathname);
+	const isIPlusD = location.pathname === '/imaisd';
+
+	// Global navigation visibility
+	const showMenu = !isHome && !isWorkSingle && !isIPlusDSingle && !isIPlusD;
+
+	// Homepage intro loader
 	useEffect(() => {
 		if (location.pathname === '/' && isFirstLoad) {
 			setShowLoader(true);
@@ -22,25 +33,24 @@ function App() {
 		}
 	}, [location.pathname, isFirstLoad]);
 
-	const isHome = location.pathname === '/';
-	const isWorkSingle = /^\/projetos\/[^/]+$/.test(location.pathname);
-	const isIPlusDSingle = /^\/imaisd\/[^/]+$/.test(location.pathname);
-	const isIPlusD = location.pathname === '/imaisd';
-
 	return (
 		<>
-			{!isHome && !isWorkSingle && !isIPlusDSingle && !isIPlusD && <Menu />}
+			{/* GLOBAL NAVIGATION */}
+			{showMenu && <Menu />}
 
-		
-			<div style={isHome && showLoader ? { opacity: revealHome ? 1 : 0 } : undefined}>
+			{/* MAIN CONTENT */}
+			<main id='main-content' tabIndex={-1} style={isHome && showLoader ? { opacity: revealHome ? 1 : 0 } : undefined}>
 				<Outlet context={{ startHomeCarousel }} />
-			</div>
+			</main>
+
+			{/* VERCEL ANALYTICS */}
 			<Analytics />
+
+			{/* INTRO LOADER */}
 			<AnimatePresence>
 				{showLoader && (
 					<IntroLoader
 						onFadeStart={() => {
-							
 							setRevealHome(true);
 							setStartHomeCarousel(true);
 						}}

@@ -1,78 +1,102 @@
 import { Link } from 'react-router-dom';
 import { AnimatedH1 } from './AnimatedText';
 import { ArrowUpRight } from 'lucide-react';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useLanguage } from '../hooks/useLanguage';
 import { translations } from '../lang/translations';
-
 
 export function MenuIntro() {
 	const { lang, setLang } = useLanguage();
 	const t = translations[lang];
-	return (
-		<>
-			<div className='fixed  lg:flex lg:items-center left-5 right-5 bottom-0 top-5 lg:top-0 z-50 pointer-events-none mix-blend-difference text-white '>
-				<div className='hidden lg:grid grid-cols-4 uppercase tracking-[0.02em] font-[500] text-[0.9rem] pointer-events-auto w-full'>
-					<AnimatedH1 className='col-span-1 tracking-[0.2em]'>Alimento</AnimatedH1>
-					<menu className='col-span-3 grid grid-cols-3 '>
-						<li className='col-span-1 '>
-							<AnimatedH1>
-								<Link to='/projetos'>{t.nav.projects}</Link>
-							</AnimatedH1>
-						</li>
-						<li className='col-span-1 '>
-							<AnimatedH1>
-								<Link to='/imaisd'>{t.nav.research}</Link>
-							</AnimatedH1>
-						</li>
 
-						<li className='col-span-1 grid grid-cols-2  gap-x-[100px]'>
-							<AnimatedH1>
-								<Link to='/press'>{t.nav.press}</Link>
+	const isEnglish = lang === 'en';
+
+	return (
+		<div
+			className='
+				fixed inset-0 z-50
+				flex flex-col justify-between
+				p-3
+				uppercase tracking-[0.02em] font-[500]
+				mix-blend-difference text-white
+				lg:left-5 lg:right-5
+				lg:flex-row lg:items-center
+				lg:p-0 lg:pointer-events-none
+			'
+		>
+			<div
+				className='
+					contents
+					lg:grid lg:grid-cols-4
+					lg:text-[0.9rem]
+					lg:pointer-events-auto lg:w-full
+				'
+			>
+				{/* WEBSITE TITLE */}
+				<AnimatedH1 as='h1' className='col-span-1 tracking-[0.2em] text-[1.1rem] lg:text-[0.9rem]'>
+					Alimento
+					<span className='sr-only'> Studio</span>
+				</AnimatedH1>
+
+				{/* NAVIGATION + LANGUAGE */}
+				<div className='lg:contents'>
+					<nav
+						aria-label={isEnglish ? 'Main navigation' : 'Navegação principal'}
+						className='
+							flex flex-col gap-1
+							text-[1.5rem]
+							lg:col-span-3 lg:grid
+							lg:grid-cols-3 lg:gap-0
+							lg:text-[0.9rem]
+						'
+					>
+						{/* PROJECTS */}
+						<AnimatedH1 as='span'>
+							<Link to='/projetos'>
+								{t.nav.projects}
+
+								<ArrowUpRight size={25} strokeWidth={2} aria-hidden='true' className='inline-block align-[-3px] lg:hidden' />
+							</Link>
+						</AnimatedH1>
+
+						{/* RESEARCH */}
+						<AnimatedH1 as='span'>
+							<Link to='/imaisd'>
+								{t.nav.research}
+
+								<ArrowUpRight size={25} strokeWidth={2} aria-hidden='true' className='inline-block align-[-3px] lg:hidden' />
+							</Link>
+						</AnimatedH1>
+
+						{/* PRESS + ABOUT */}
+						<div className='contents lg:grid lg:grid-cols-2 lg:gap-x-[100px]'>
+							<AnimatedH1 as='span'>
+								<Link to='/press'>
+									{t.nav.press}
+
+									<ArrowUpRight size={25} strokeWidth={2} aria-hidden='true' className='inline-block align-[-3px] lg:hidden' />
+								</Link>
 							</AnimatedH1>
-							<AnimatedH1 className='text-right'>
-								<Link to='/sobre'>{t.nav.about}</Link>
+
+							<AnimatedH1 as='span' className='lg:text-right'>
+								<Link to='/sobre'>
+									{t.nav.about}
+
+									<ArrowUpRight size={25} strokeWidth={2} aria-hidden='true' className='inline-block align-[-3px] lg:hidden' />
+								</Link>
 							</AnimatedH1>
-						</li>
-					</menu>
-					<div className='absolute top-5 right-0 '>
-						<AnimatedH1>
-							<button type='button' onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')} className='uppercase'>
-								{lang === 'pt' ? 'EN' : 'PT'}
+						</div>
+					</nav>
+
+					{/* LANGUAGE SWITCHER */}
+					<div className='pt-7 text-[1rem] lg:absolute lg:top-5 lg:right-0 lg:pt-0 lg:text-[0.9rem]'>
+						<AnimatedH1 as='span'>
+							<button type='button' onClick={() => setLang(isEnglish ? 'pt' : 'en')} aria-label={isEnglish ? 'PT — Switch to Portuguese' : 'EN — Mudar para inglês'} className='uppercase'>
+								{isEnglish ? 'PT' : 'EN'}
 							</button>
 						</AnimatedH1>
 					</div>
 				</div>
 			</div>
-
-			<div className='lg:hidden fixed bottom-0 top-0 right-0 left-0 z-50 flex flex-col p-3 justify-between mix-blend-difference text-white uppercase tracking-[0.02em] font-[500] '>
-				<AnimatedH1 className='text-[1.1rem] tracking-[0.2em]'>Alimento</AnimatedH1>
-				<nav className='flex  flex-col gap-1 text-[1.5rem] '>
-					<AnimatedH1>
-						<Link to='/projetos'>{t.nav.projects}</Link>
-						<ArrowUpRight size={25} strokeWidth={2} className='inline-block align-[-3px]' />
-					</AnimatedH1>
-
-					<AnimatedH1>
-						<Link to='/imaisd'>{t.nav.research}</Link>
-						<ArrowUpRight size={25} strokeWidth={2} className='inline-block align-[-3px]' />
-					</AnimatedH1>
-
-					<AnimatedH1>
-						<Link to='/press'>{t.nav.press}</Link>
-						<ArrowUpRight size={25} strokeWidth={2} className='inline-block align-[-3px]' />
-					</AnimatedH1>
-
-					<AnimatedH1>
-						<Link to='/sobre'>{t.nav.about}</Link>
-						<ArrowUpRight size={25} strokeWidth={2} className='inline-block align-[-3px]' />
-					</AnimatedH1>
-					<AnimatedH1 className='pt-6 text-[1rem]'>
-						<button type='button' onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')} className='uppercase'>
-							{lang === 'pt' ? 'EN' : 'PT'}
-						</button>
-					</AnimatedH1>
-				</nav>
-			</div>
-		</>
+		</div>
 	);
 }

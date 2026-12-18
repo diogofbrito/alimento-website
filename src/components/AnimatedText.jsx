@@ -1,39 +1,69 @@
 import { motion } from 'framer-motion';
 import { h1SlideUp, ButtonSlideUp, pFadeIn, pFadeInAfterH1 } from './animations/variants.js';
 
-export function AnimatedH1({ children, className = '' }) {
+export function AnimatedH1({ children, className = '', as = 'h1', ...props }) {
+	const elements = {
+		h1: motion.h1,
+		h2: motion.h2,
+		h3: motion.h3,
+		h4: motion.h4,
+		h5: motion.h5,
+		h6: motion.h6,
+		p: motion.p,
+		span: motion.span,
+		div: motion.div,
+	};
+
+	const MotionTag = elements[as] || motion.h1;
+
 	return (
 		<motion.div className={`overflow-hidden inline-block ${className}`} initial='hidden' whileInView='show' viewport={{ once: true, amount: 0.2 }}>
-			<motion.h1 variants={h1SlideUp} className='inline-block will-change-transform '  transition={{ duration: 0.1, ease: 'easeInOut' }}>
+			<MotionTag {...props} variants={h1SlideUp} className='inline-block will-change-transform' transition={{ duration: 0.1, ease: 'easeInOut' }}>
 				{children}
-			</motion.h1>
+			</MotionTag>
 		</motion.div>
 	);
 }
 
-export function AnimatedButton({ children, onClick, className = '' }) {
+export function AnimatedButton({ children, onClick, className = '', type = 'button', ...props }) {
 	return (
 		<motion.div className={`overflow-hidden inline-block ${className}`} initial='hidden' whileInView='show' viewport={{ once: true, amount: 0.2 }}>
-			<motion.button onClick={onClick} variants={ButtonSlideUp} className='inline-block will-change-transform cursor-pointer'>
+			<motion.button {...props} type={type} onClick={onClick} variants={ButtonSlideUp} className='inline-block will-change-transform cursor-pointer'>
 				{children}
 			</motion.button>
 		</motion.div>
 	);
 }
 
-export function AnimatedP({ children, className = '' }) {
+export function AnimatedP({ children, className = '', as = 'p', ...props }) {
+	const elements = {
+		p: motion.p,
+		div: motion.div,
+		span: motion.span,
+	};
+
+	const MotionTag = elements[as] || motion.p;
+
 	return (
-		<motion.p variants={pFadeIn} initial='hidden' whileInView='show' viewport={{ once: true, amount: 0.2 }} className={className}>
+		<MotionTag {...props} variants={pFadeIn} initial='hidden' whileInView='show' viewport={{ once: true, amount: 0.2 }} className={className}>
 			{children}
-		</motion.p>
+		</MotionTag>
 	);
 }
 
-export function AnimatedPAfterH1({ children, className = '' }) {
+export function AnimatedPAfterH1({ children, className = '', as = 'p', ...props }) {
+	const elements = {
+		p: motion.p,
+		div: motion.div,
+		span: motion.span,
+	};
+
+	const MotionTag = elements[as] || motion.p;
+
 	return (
-		<motion.p variants={pFadeInAfterH1} initial='hidden' whileInView='show'  viewport={{ once: true, amount: 0.2 }} className={className}>
+		<MotionTag {...props} variants={pFadeInAfterH1} initial='hidden' whileInView='show' viewport={{ once: true, amount: 0.2 }} className={className}>
 			{children}
-		</motion.p>
+		</MotionTag>
 	);
 }
 

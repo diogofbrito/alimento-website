@@ -1,75 +1,192 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import sanityClient from '../SanityClient.js';
-import { AnimatedPAfterH1, AnimatedH1 } from '../components/AnimatedText';
+import { AnimatedPAfterH1, AnimatedH1 } from '../components/AnimatedText.jsx';
 import { PortableText } from '@portabletext/react';
-import { portableTextComponents } from '../components/Paragraph';
-import { LocalImage } from '../components/LocalImage';
-import bg from '../assets/patriciacor.jpg';
+import { portableTextComponents } from '../components/Paragraph.jsx';
+import { useLanguage } from '../hooks/useLanguage';
+import bg from '../assets/patricia222.jpg';
+import spin from '../assets/logo_bw.png';
+import { ABOUT_QUERY } from '../lib/sanity.queries.js';
 
 export function About() {
-	const [about, setAbout] = useState([]);
+	const [about, setAbout] = useState(null);
+	const overlayRef = useRef(null);
 
+	const { lang } = useLanguage();
+	const isEnglish = lang === 'en';
+
+	const cont = isEnglish ? (about?.contentEN?.length ? about.contentEN : about?.content) : about?.content;
+
+	const backgroundImage = about?.backgroundImage?.asset?.url || bg;
+
+	const backgroundAlt = about?.backgroundImage?.asset?.url ? about.backgroundImage.alt ?? '' : 'Patrícia Gabriel';
+
+	// Fetch About
 	useEffect(() => {
+		let cancelled = false;
+
 		const fetchAbout = async () => {
 			try {
-				const data = await sanityClient.fetch(
-					`*[_type == "about"][0]{
-						content
-					}`,
-				);
+				const data = await sanityClient.fetch(ABOUT_QUERY);
+
+				if (cancelled) return;
+
 				setAbout(data);
 			} catch (error) {
+				if (cancelled) return;
+
 				console.error('Erro ao buscar About:', error.message);
 			}
 		};
 
 		fetchAbout();
+
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	// Mobile background overlay
+	useEffect(() => {
+		const overlay = overlayRef.current;
+
+		if (!overlay) return;
+
+		const mediaQuery = window.matchMedia('(min-width: 1024px)');
+
+		let frameId = null;
+
+		const updateOverlay = () => {
+			frameId = null;
+
+			if (mediaQuery.matches) {
+				overlay.style.opacity = '0';
+				return;
+			}
+
+			const maxDarkness = 0.5;
+			const fadeDistance = window.innerHeight * 0.5;
+
+			const progress = Math.min(Math.max(window.scrollY / fadeDistance, 0), 1);
+
+			overlay.style.opacity = String(progress * maxDarkness);
+		};
+
+		const handleScroll = () => {
+			if (frameId !== null) return;
+
+			frameId = requestAnimationFrame(updateOverlay);
+		};
+
+		updateOverlay();
+
+		window.addEventListener('scroll', handleScroll, {
+			passive: true,
+		});
+
+		window.addEventListener('resize', handleScroll);
+
+		return () => {
+			window.removeEventListener('scroll', handleScroll);
+			window.removeEventListener('resize', handleScroll);
+
+			if (frameId !== null) {
+				cancelAnimationFrame(frameId);
+			}
+		};
 	}, []);
 
 	return (
-		<div>
-			<div className='grid lg:grid-cols-4 lg:gap-x-[100px]'>
-				<div className='block col-span-2'>
-					<div className='lg:sticky top-0 lg:h-screen h-[50vh] overflow-hidden'>
-						<LocalImage src={bg} alt='Patrícia Gabriel' className='w-full h-full' imgClassName='w-full h-full object-cover object-[10%_center]' loading='eager' fetchPriority='high' />
-					</div>
-				</div>
+		<div className='relative min-h-screen'>
+			{/* PAGE TITLE */}
+			<h1 className='sr-only'>{isEnglish ? 'About Alimento Studio' : 'Sobre o Alimento Studio'}</h1>
 
-				<div className='pt-[40px] lg:pt-[100px] col-span-2 lg:pl-0 px-3'>
-					<div className='lg:pr-[100px]'>
-						<AnimatedPAfterH1 className='tracking-wide leading-[1.3] font-[500] text-[1.2rem] text-black'>
-							<PortableText value={about.content} components={portableTextComponents} />
+			{/* BACKGROUND IMAGE */}
+			<img
+				src={backgroundImage}
+				alt={backgroundAlt}
+				loading='eager'
+				fetchPriority='high'
+				className='fixed inset-0 w-full h-full object-cover object-[12%_center] lg:object-left-top pointer-events-none -z-10'
+			/>
+
+			{/* MOBILE OVERLAY */}
+			<div ref={overlayRef} aria-hidden='true' className='fixed inset-0 bg-black opacity-0 pointer-events-none -z-10 lg:hidden' />
+
+			{/* MOBILE SPACING */}
+			<div aria-hidden='true' className='h-[70vh] lg:hidden' />
+
+			{/* CONTENT */}
+			<div className='relative z-10 lg:pt-[210px] lg:pb-4 lg:grid lg:grid-cols-4 lg:gap-x-[100px]'>
+				<div className='p-3 text-white lg:col-start-3 lg:col-span-2 lg:p-0 lg:pr-3 2xl:pr-[150px]'>
+					{/* INTRODUCTION */}
+					<AnimatedPAfterH1 as='div' className='tracking-wide leading-[1.3] lg:pt-[1rem]'>
+						<PortableText value={cont ?? []} components={portableTextComponents} />
+					</AnimatedPAfterH1>
+
+					{/* CONTACTS */}
+					<section className='mt-[40px] flex flex-col' aria-labelledby='about-contacts'>
+						<AnimatedH1 as='h2' id='about-contacts' className='font-[500] text-[0.85rem]'>
+							{isEnglish ? 'Contacts' : 'Contactos'}
+						</AnimatedH1>
+
+						<address className='not-italic flex flex-col'>
+							<AnimatedPAfterH1>
+								<a href='mailto:hello@alimento.studio' className='underline transition hover:opacity-60'>
+									E-mail
+								</a>
+							</AnimatedPAfterH1>
+
+							<AnimatedPAfterH1>
+								<a href='https://www.instagram.com/alimento_______' className='underline transition hover:opacity-60' target='_blank' rel='noopener noreferrer'>
+									Instagram
+								</a>
+							</AnimatedPAfterH1>
+						</address>
+					</section>
+
+					{/* SPIN-OFF LOGO */}
+					<div className='pt-6'>
+						<AnimatedPAfterH1 as='div'>
+							<img src={spin} className='w-[100px] pointer-events-none pb-4' alt={isEnglish ? 'Spin-off logo' : 'Logótipo Spin-off'} />
 						</AnimatedPAfterH1>
-					</div>
 
-					<div className='grid grid-cols-2 lg:gap-x-[100px]'>
-						<div className='col-span-1 mt-[60px] flex flex-col'>
-							<AnimatedH1 className='font-[500] text-[0.85rem]'>Informações</AnimatedH1>
-							<AnimatedPAfterH1>Para marcações ou workshops contactar bla bla... Lorem</AnimatedPAfterH1>
-						</div>
+						{/* CREDITS */}
+						<dl className='flex flex-wrap gap-12 pt-3'>
+							<div className='flex flex-col'>
+								<dt>
+									<AnimatedH1 as='span' className='font-[500] text-[0.85rem]'>
+										{isEnglish ? 'Photography' : 'Fotografia'}
+									</AnimatedH1>
+								</dt>
 
-						<div className='col-span-1 mt-[60px] flex flex-col'>
-							<AnimatedH1 className='font-[500] text-[0.85rem]'>Contactos</AnimatedH1>
-							<AnimatedPAfterH1>E-mail</AnimatedPAfterH1>
-							<AnimatedPAfterH1>Instagram</AnimatedPAfterH1>
-						</div>
+								<dd>
+									<AnimatedPAfterH1>
+										<a href='https://www.estrada345.com' className='underline transition hover:opacity-60' target='_blank' rel='noopener noreferrer'>
+											Filipa Gambino
+										</a>
+									</AnimatedPAfterH1>
+								</dd>
+							</div>
+
+							<div className='flex flex-col'>
+								<dt>
+									<AnimatedH1 as='span' className='font-[500] text-[0.85rem]'>
+										Website
+									</AnimatedH1>
+								</dt>
+
+								<dd>
+									<AnimatedPAfterH1>
+										<a href='https://www.diogobrito.xyz' className='underline transition hover:opacity-60' target='_blank' rel='noopener noreferrer'>
+											Diogo Brito
+										</a>
+									</AnimatedPAfterH1>
+								</dd>
+							</div>
+						</dl>
 					</div>
 				</div>
-			</div>
-
-			<div className='grid grid-cols-2 md:grid-cols-4 align-bottom items-baseline gap-x-[100px] pt-[60px] lg:fixed lg:bottom-4 lg:left-5 lg:right-5'>
-				<AnimatedPAfterH1 className='hidden lg:block text-white mix-blend-difference lg:col-span-2 font-[500] text-[0.85rem]'>ALIMENTO © 2026</AnimatedPAfterH1>
-
-				<AnimatedPAfterH1 className='lg:col-span-1 font-[500] text-[0.85rem]'>
-					<img src='/logo.webp' alt='logo' className='w-[120px] pointer-events-none' />
-				</AnimatedPAfterH1>
-
-				<AnimatedPAfterH1 className='lg:col-span-1 font-[500] text-[0.85rem]'>
-					Website{' '}
-					<a href='https://www.diogobrito.xyz' className='underline' target='_blank' rel='noreferrer'>
-						Diogo Brito
-					</a>
-				</AnimatedPAfterH1>
 			</div>
 		</div>
 	);

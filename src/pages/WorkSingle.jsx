@@ -11,8 +11,7 @@ import { imageUrl } from '../utils/sanity.image';
 import { SanityImage } from '../components/SanityImage';
 import { ErrorPage } from './ErrorPage';
 import { AnimatedSanityImage } from '../components/AnimatedSanityImage';
-import { useLanguage } from '../contexts/LanguageContext';
-
+import { useLanguage } from '../hooks/useLanguage';
 export function WorkSingle() {
 	const { slug } = useParams();
 	const [projeto, setProjeto] = useState(null);
@@ -96,7 +95,6 @@ export function WorkSingle() {
 		else nextIndex = 0;
 	}
 
-
 	return (
 		<div>
 			<HeaderSingleWork
@@ -116,81 +114,124 @@ export function WorkSingle() {
 				}}
 			/>
 
-			{isListOpen && (
-				<div className='inset-0 z-40 px-3 pb-3 lg:px-5 pt-[20px] lg:pt-[100px] lg:pb-5'>
-					<div className='grid lg:grid-cols-6 grid-cols-2 items-start gap-3 lg:gap-x-[10px] lg:gap-y-[50px]'>
-						{projeto.gallery.map((img, i) => (
-							<button
-								key={img.asset?._id || i}
-								type='button'
-								className='group block cursor-pointer text-left'
-								onClick={() => {
-									setCurrentImageIndex(i);
-									setIsListOpen(false);
-								}}
-							>
-								<AnimatedSanityImage
-									image={img}
-									preset='singleList'
-									alt=''
-									className='w-full'
-									imgClassName='w-full h-auto object-cover transition-transform duration-800 group-hover:scale-104'
-									loading='lazy'
-									sizes='(max-width: 1023px) 50vw, 16vw'
-								/>
-							</button>
-						))}
+			<div id='project-list' hidden={!isListOpen}>
+				{isListOpen && (
+					<div className='inset-0 z-40 px-3 pb-3 lg:px-5 pt-[20px] lg:pt-[100px] lg:pb-5'>
+						<div className='grid lg:grid-cols-6 grid-cols-2 items-start gap-3 lg:gap-x-[10px] lg:gap-y-[50px]'>
+							{projeto.gallery.map((img, i) => (
+								<button
+									key={img.asset?._id || i}
+									type='button'
+									className='group block cursor-pointer text-left'
+									onClick={() => {
+										setCurrentImageIndex(i);
+										setIsListOpen(false);
+									}}
+								>
+									<AnimatedSanityImage
+										image={img}
+										preset='singleList'
+										alt=''
+										className='w-full'
+										imgClassName='w-full h-auto object-cover transition-transform duration-800 group-hover:scale-104'
+										loading='lazy'
+										sizes='(max-width: 1023px) 50vw, 16vw'
+									/>
+								</button>
+							))}
+						</div>
 					</div>
-				</div>
-			)}
+				)}
+			</div>
 
-			{isInfoOpen && (
+			<div id='project-info' hidden={!isInfoOpen}>
 				<div className='z-40 px-3 pb-3 lg:px-5 lg:pb-5 pt-[20px] lg:pt-[100px] lg:grid lg:grid-cols-4 gap-x-[100px] tracking-wide leading-[1.3]'>
 					<div className='col-span-2'>
-						<AnimatedPAfterH1>
-							<PortableText value={description} components={portableTextComponents} />
+						<AnimatedPAfterH1 as='div'>
+							<PortableText value={description ?? []} components={portableTextComponents} />{' '}
 						</AnimatedPAfterH1>
 					</div>
 
 					<div className='col-span-2 pt-12 lg:pt-0'>
-						<div className='grid grid-cols-2  gap-x-[30px] lg:gap-x-[100px] gap-y-[30px]'>
+						<dl className='grid grid-cols-2 gap-x-[30px] lg:gap-x-[100px] gap-y-[30px]'>
+							{/* TIPO */}
 							<div className='col-span-1 flex flex-col'>
-								<AnimatedH1 className='text-[0.85rem] font-[500]'>{lang === 'en' ? 'Type' : 'Tipo'}</AnimatedH1>
-								<AnimatedPAfterH1>{tipo}</AnimatedPAfterH1>
+								<dt>
+									<AnimatedH1 as='span' className='text-[0.85rem] font-[500]'>
+										{lang === 'en' ? 'Type' : 'Tipo'}
+									</AnimatedH1>
+								</dt>
+
+								<dd>
+									<AnimatedPAfterH1>{tipo}</AnimatedPAfterH1>
+								</dd>
 							</div>
 
+							{/* DATA */}
 							<div className='col-span-1 flex flex-col'>
-								<AnimatedH1 className='text-[0.85rem] font-[500]'>{lang === 'en' ? 'Date' : 'Data'}</AnimatedH1>
+								<dt>
+									<AnimatedH1 as='span' className='text-[0.85rem] font-[500]'>
+										{lang === 'en' ? 'Date' : 'Data'}
+									</AnimatedH1>
+								</dt>
 
-								<AnimatedPAfterH1>{data ? `${data} ${projeto.year}` : projeto.year}</AnimatedPAfterH1>
+								<dd>
+									<AnimatedPAfterH1>{data ? `${data} ${projeto.year}` : projeto.year}</AnimatedPAfterH1>
+								</dd>
 							</div>
 
+							{/* LOCAL */}
 							{local && (
 								<div className='col-span-1 flex flex-col'>
-									<AnimatedH1 className='text-[0.85rem] font-[500]'>{lang === 'en' ? 'Location' : 'Local'}</AnimatedH1>
-									<AnimatedPAfterH1>{local}</AnimatedPAfterH1>
+									<dt>
+										<AnimatedH1 as='span' className='text-[0.85rem] font-[500]'>
+											{lang === 'en' ? 'Location' : 'Local'}
+										</AnimatedH1>
+									</dt>
+
+									<dd>
+										<AnimatedPAfterH1>{local}</AnimatedPAfterH1>
+									</dd>
 								</div>
 							)}
 
+							{/* CLIENTE */}
 							{cliente && (
 								<div className='col-span-1 flex flex-col'>
-									<AnimatedH1 className='text-[0.85rem] font-[500]'> {lang === 'en' ? 'Client' : 'Cliente'}</AnimatedH1>
-									<AnimatedPAfterH1>{cliente}</AnimatedPAfterH1>
+									<dt>
+										<AnimatedH1 as='span' className='text-[0.85rem] font-[500]'>
+											{lang === 'en' ? 'Client' : 'Cliente'}
+										</AnimatedH1>
+									</dt>
+
+									<dd>
+										<AnimatedPAfterH1>{cliente}</AnimatedPAfterH1>
+									</dd>
 								</div>
 							)}
 
+							{/* FOTOGRAFIAS */}
 							{creditos && (
 								<div className='col-span-1 flex flex-col'>
-									<AnimatedH1 className='text-[0.85rem] font-[500]'>{lang === 'en' ? 'Photography' : 'Fotografias'}</AnimatedH1>
-									<AnimatedPAfterH1>{creditos}</AnimatedPAfterH1>
+									<dt>
+										<AnimatedH1 as='span' className='text-[0.85rem] font-[500]'>
+											{lang === 'en' ? 'Photography' : 'Fotografias'}
+										</AnimatedH1>
+									</dt>
+
+									<dd>
+										<AnimatedPAfterH1>{creditos}</AnimatedPAfterH1>
+									</dd>
 								</div>
 							)}
-						</div>
+						</dl>
 
 						<div className='grid lg:grid-cols-2 lg:gap-x-[100px] gap-y-[30px] pt-[30px] lg:pt-[80px]'>
 							{projeto.fichaTecnica?.length > 0 && (
 								<div className='col-span-1 flex flex-col'>
-									<AnimatedH1 className='font-[500] text-[0.85rem]'> {lang === 'en' ? 'Credits' : 'Ficha técnica'}</AnimatedH1>
+									<AnimatedH1 as='h2' className='font-[500] text-[0.85rem]'>
+										{lang === 'en' ? 'Credits' : 'Ficha técnica'}
+									</AnimatedH1>
 
 									<div className='flex flex-col gap-4 pt-2'>
 										{projeto.fichaTecnica.map((item, index) => (
@@ -206,14 +247,17 @@ export function WorkSingle() {
 							<div className='col-span-1 flex flex-col'>
 								{agradecimentos && (
 									<div className='flex flex-col'>
-										<AnimatedH1 className='text-[0.85rem] font-[500]'> {lang === 'en' ? 'Acknowledgements' : 'Agradecimentos'}</AnimatedH1>
+										<AnimatedH1 as='h2' className='text-[0.85rem] font-[500]'>
+											{lang === 'en' ? 'Acknowledgements' : 'Agradecimentos'}
+										</AnimatedH1>
 										<AnimatedPAfterH1>{agradecimentos}</AnimatedPAfterH1>
 									</div>
 								)}
 								{((projeto.links?.pdfs?.length ?? 0) > 0 || (projeto.links?.urls?.length ?? 0) > 0) && (
 									<div className='col-span-1 flex flex-col pt-[30px]'>
-										<AnimatedH1 className='text-[0.85rem] font-[500]'>Links</AnimatedH1>
-
+										<AnimatedH1 as='h2' className='text-[0.85rem] font-[500]'>
+											Links
+										</AnimatedH1>
 										<div className='flex flex-col gap-2 lg:gap-2'>
 											{projeto.links?.pdfs?.map((pdf, index) => (
 												<a key={index} href={pdf.url} target='_blank' rel='noopener noreferrer' className='underline transition hover:opacity-60'>
@@ -238,7 +282,7 @@ export function WorkSingle() {
 						</div>
 					</div>
 				</div>
-			)}
+			</div>
 
 			{!isListOpen && !isInfoOpen && (
 				<>

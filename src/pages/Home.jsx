@@ -5,12 +5,15 @@ import sanityClient from '../SanityClient';
 import { imageUrl } from '../utils/sanity.image';
 import { HOME_DESKTOP_QUERY, HOME_MOBILE_QUERY } from '../lib/sanity.queries';
 import { MenuIntro } from '../components/MenuIntro';
+import { useLanguage } from '../hooks/useLanguage';
 
 const DISPLAY_TIME = 2000;
 const FADE_TIME = 2000;
 
 export function Home() {
 	const { startHomeCarousel } = useOutletContext();
+	const { lang } = useLanguage();
+	const isEnglish = lang === 'en';
 
 	const [isDesktop, setIsDesktop] = useState(true);
 	const [images, setImages] = useState([]);
@@ -111,7 +114,14 @@ export function Home() {
 		<>
 			<MenuIntro />
 
-			<div className='relative w-screen h-screen overflow-hidden bg-black'>
+			{/* HOMEPAGE CAROUSEL */}
+			<div
+				role='group'
+				aria-roledescription={isEnglish ? 'carousel' : 'carrossel'}
+				aria-label={isEnglish ? 'Selected projects by Alimento Studio' : 'Projetos selecionados do Alimento Studio'}
+				aria-live='off'
+				className='relative w-screen h-screen overflow-hidden bg-black'
+			>
 				<AnimatePresence mode='popLayout'>
 					{isReady && images.length > 0 && (
 						<motion.img
@@ -122,7 +132,10 @@ export function Home() {
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							exit={{ opacity: 0 }}
-							transition={{ duration: FADE_TIME / 1000, ease: 'easeInOut' }}
+							transition={{
+								duration: FADE_TIME / 1000,
+								ease: 'easeInOut',
+							}}
 						/>
 					)}
 				</AnimatePresence>
